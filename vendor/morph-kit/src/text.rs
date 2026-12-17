@@ -47,7 +47,7 @@ pub fn shortlist<T: Clone>(
         .iter()
         .map(|it| (lexical_score(goal, &text(it)) * 2 + bonus(it), it))
         .collect();
-    scored.sort_by(|a, b| b.0.cmp(&a.0));
+    scored.sort_by_key(|s| std::cmp::Reverse(s.0));
     scored
         .into_iter()
         .take(n)

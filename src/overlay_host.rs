@@ -193,11 +193,18 @@ impl OverlayHost {
 
     async fn spawn(&self) -> Result<Live, String> {
         let exe = overlay_path()?;
-        let mut child = Proc::new(&exe)
+        let mut commande = Proc::new(&exe);
+        commande
             .stdin(std::process::Stdio::piped())
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::inherit())
-            .kill_on_drop(true)
+            .kill_on_drop(true);
+        // L'overlay est un programme console : lancé par un parent sans
+        // console, Windows lui en ouvrirait une, visible. CREATE_NO_WINDOW lui
+        // en donne une cachée, quel que soit le parent.
+        #[cfg(windows)]
+        commande.creation_flags(0x0800_0000);
+        let mut child = commande
             .spawn()
             .map_err(|e| format!("Impossible de lancer l'overlay ({}) : {e}", exe.display()))?;
         let stdin = child
